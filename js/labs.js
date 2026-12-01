@@ -5,6 +5,40 @@
   const NS = root.NS = root.NS || {};
   const pick = (o) => (NS.I18N.lang === 'zh' ? o.zh : o.en);
 
+  /* ═══ 教师模式：参考答案默认对学生完全隐藏 ═══
+   * 入口：在网址后加 #teacher，输入口令后这台浏览器进入教师模式（localStorage 记住）。
+   * 改口令：只改下面这一行，重新部署即可。
+   * 注意：静态网页没有真正的权限控制，这是课堂层面的隐藏，不是安全防护。 */
+  const TEACHER_PASSCODE = '314159';
+  const TEACHER_KEY = 'ns.teacher';
+
+  const Teacher = {
+    _unlocked: false,
+    _listeners: [],
+    get unlocked() { return this._unlocked; },
+    init() { try { this._unlocked = localStorage.getItem(TEACHER_KEY) === '1'; } catch (e) {} },
+    unlock(passcode) {
+      if (String(passcode).trim() !== TEACHER_PASSCODE) return false;
+      this._unlocked = true;
+      try { localStorage.setItem(TEACHER_KEY, '1'); } catch (e) {}
+      this._notify();
+      return true;
+    },
+    lock() {
+      this._unlocked = false;
+      try { localStorage.removeItem(TEACHER_KEY); } catch (e) {}
+      this._notify();
+    },
+    onChange(fn) {
+      this._listeners.push(fn);
+      return () => { const i = this._listeners.indexOf(fn); if (i >= 0) this._listeners.splice(i, 1); };
+    },
+    _notify() {
+      [...this._listeners].forEach(fn => { try { fn(this._unlocked); } catch (e) { console.error(e); } });
+    },
+  };
+  NS.Teacher = Teacher;
+
   function cfg(dev, ifName, ip, mask, gw) { dev.setIfConfig(ifName, { ip, mask, gw: gw || '' }); }
 
   /* ping 型验收 */
@@ -28,21 +62,21 @@
       id: 'unit2-1',
       group: 'unit2',
       title: { zh: '课时 1 · 实验一　查看与配置 IP 地址', en: 'Period 1 · Lab 1: Inspect & configure IP' },
-      desc: { zh: '（手册课时 1）双击设备开终端，用 ipconfig 观察未配置状态，再在属性面板配置同网段地址；测试非法地址。',
-              en: '(Manual P1) Inspect with ipconfig, configure same-subnet addresses, test an invalid address.' },
+      desc: { zh: '（手册课时 1）双击设备开终端，用 ipconfig 观察未配置状态，再在属性面板配置同网段地址；测试非法地址和重复地址。',
+              en: '(Manual P1) Inspect with ipconfig, configure same-subnet addresses, test an invalid and a duplicate address.' },
       goals: {
         zh: [
-          '双击 <code>PC1</code> 打开终端，执行 <code>ipconfig</code>，记录"未配置"时的显示',
-          '单击 PC1，在右侧属性面板配置 <code>192.168.1.10 / 255.255.255.0</code>；为 <code>PC2</code> 配置 <code>192.168.1.20</code>，再次 <code>ipconfig</code> 对比',
-          '把 PC1 的 IP 改成 <code>192.168.1.260</code>，观察系统提示（地址不合法），再改回 <code>192.168.1.10</code>',
+          '加载后画布上已经放好并连好 <code>PC1</code>、<code>Switch1</code>、<code>PC2</code>。双击 PC1 打开终端，执行 <code>ipconfig</code>，记录“未配置”时的显示',
+          '单击 PC1，在右侧属性面板配置 <code>192.168.1.10 / 255.255.255.0</code>（填完按回车生效）；同样为 <code>PC2</code> 配置 <code>192.168.1.20</code>，再执行一次 <code>ipconfig</code> 对比',
+          '把 PC1 的 IP 改成 <code>192.168.1.260</code>：提示“IP 地址格式不正确”，输入框自动恢复原值。再把 PC2 改成和 PC1 相同的地址，观察右上角的提示，然后改回 <code>192.168.1.20</code>',
           '执行 <code>ipconfig /all</code>，找到并记录 PC1 网卡的<b>物理地址（MAC）</b>',
-          '完成记录单后点击【验证】（本实验的 ping 测试在下一个实验进行）',
+          '完成记录单后点击【验证】（ping 测试在下一个实验进行）',
         ],
         en: [
-          'Double-click <code>PC1</code>, run <code>ipconfig</code> and note the "not configured" state',
-          'Configure <code>PC1</code> with <code>192.168.1.10/255.255.255.0</code> and <code>PC2</code> with <code>192.168.1.20</code>, then compare <code>ipconfig</code> again',
-          'Try setting PC1 to <code>192.168.1.260</code> and observe the invalid-address warning; restore <code>192.168.1.10</code>',
-          'Run <code>ipconfig /all</code> and record PC1\'s <b>MAC address</b>',
+          'The lab pre-builds and links <code>PC1</code>, <code>Switch1</code> and <code>PC2</code>. Double-click PC1, run <code>ipconfig</code> and note the "not configured" state',
+          'Click PC1 and set <code>192.168.1.10 / 255.255.255.0</code> in the inspector (press Enter to apply); set <code>192.168.1.20</code> on <code>PC2</code>, then run <code>ipconfig</code> again to compare',
+          'Set PC1 to <code>192.168.1.260</code>: you get "invalid IP address" and the field reverts. Then give PC2 the same address as PC1, read the warning in the top-right corner, and restore <code>192.168.1.20</code>',
+          'Run <code>ipconfig /all</code> and record PC1\'s <b>physical (MAC) address</b>',
           'Fill in your worksheet, then press Verify (the ping test is the next lab)',
         ],
       },
@@ -68,14 +102,14 @@
         zh: [
           '点击底部【抓包】页签，确认捕获点为<b>所有链路</b>',
           '在 PC1 执行 <code>ping 192.168.1.20</code>：观察终端回复（字节/时间/TTL）与画布上先飞过的<b>黄色 ARP 广播</b>',
-          '在抓包列表点击<b>第一条 ARP 报文</b>，右侧逐层解码中找到"目标 MAC: FF:FF:FF:FF:FF:FF（广播）"',
+          '在抓包列表点击<b>第一条 ARP 报文</b>，在下方的逐层解码里找到“目的 MAC：FF:FF:FF:FF:FF:FF（广播）”（同一个报文每经过一段链路会被记录一次，所以列表里会成对出现）',
           '在 PC1 执行 <code>arp -a</code>，记录 192.168.1.20 对应的物理地址，与实验一记录的 PC2 MAC 对照',
           '在 PC2 上执行 <code>ping 192.168.1.10</code>（反向测试），然后点击【验证】',
         ],
         en: [
           'Open the Sniffer tab with capture point = all links',
           'From PC1 run <code>ping 192.168.1.20</code>: watch the reply line and the <b>yellow ARP broadcast</b> flying first',
-          'Click the first ARP frame and find "Destination MAC: FF:FF:FF:FF:FF:FF (Broadcast)" in the decode view',
+          'Click the first ARP frame and find "Destination: FF:FF:FF:FF:FF:FF (Broadcast)" in the decode view below the list (each frame is logged once per link, so rows come in pairs)',
           'Run <code>arp -a</code> on PC1; compare the MAC for 192.168.1.20 with PC2\'s MAC from Lab 1',
           'Run <code>ping 192.168.1.10</code> on PC2 (reverse test), then press Verify',
         ],
@@ -118,14 +152,14 @@
         zh: [
           '双击 <code>PC1</code> 执行 <code>ipconfig</code>，找到<b>默认网关</b>一行——它就是通信经过的第一个路由器',
           '执行 <code>tracert 192.168.2.10</code>，数出经过的路由器数量（不含本机与目标），注意每行的 3 个时间值',
-          '单击画布上 <b>Router1—Router2 之间的链路</b>，在属性面板点击<b>断开</b>；再次 tracert，观察第 1 跳正常、之后"请求超时"',
-          '把链路<b>恢复连通</b>，在 Router1 终端执行 <code>show ip route</code> 查看路由表，然后点击【验证】',
+          '单击画布上 <b>Router1—Router2 之间的链路</b>，在属性面板把“链路状态”点成<b>断开</b>；再次 tracert：第 1 跳仍正常应答，第 2 跳起显示“请求超时”。看到第 2 跳的结果后按 Ctrl+C 中断（否则会一直试到第 30 跳，约 5 分钟）',
+          '把链路点回<b>连通</b>，在 Router1 终端执行 <code>show ip route</code> 查看路由表，然后点击【验证】',
         ],
         en: [
           'On <code>PC1</code> run <code>ipconfig</code> and locate the <b>default gateway</b> line — the first router on the path',
           'Run <code>tracert 192.168.2.10</code>; count the routers on the way and the 3 time columns per line',
-          'Click the <b>Router1—Router2 link</b>, set it <b>down</b> in the inspector; tracert again — hop 1 answers, then timeouts',
-          'Restore the link, run <code>show ip route</code> on Router1, then press Verify',
+          'Click the <b>Router1—Router2 link</b> and set "Link state" to <b>Down</b> in the inspector; tracert again — hop 1 still answers, hop 2 reports a timeout. Press Ctrl+C once hop 2 appears (otherwise it keeps trying up to hop 30, about 5 minutes)',
+          'Set the link back to <b>Up</b>, run <code>show ip route</code> on Router1, then press Verify',
         ],
       },
       build() {
@@ -161,18 +195,22 @@
               en: '(Manual P2) Establish a session, watch ESTABLISHED via netstat on the server; decode the handshake in the sniffer.' },
       goals: {
         zh: [
-          'PC1 执行 <code>netstat -an</code>：此时没有任何 PC1 的连接',
+          '在 PC1 执行 <code>netstat -an</code>：只有表头，还没有任何连接',
           '执行 <code>telnet 192.168.1.20</code>，随意发一句话（注意：会话期间终端输入都发给服务器，不能再执行命令）',
           '<b>双击 Server1</b>，在服务器终端执行 <code>netstat -an</code>：记录 ESTABLISHED 行的本地/外部地址与端口',
-          '打开【抓包】面板，依次点击前三条 TCP 报文，展开 Ethernet II → IP → TCP 三层，记录 SYN / SYN·ACK / ACK',
-          '进阶：⏸ 暂停后重新 telnet，连按 ⏭ 单步逐帧重演握手；输入 <code>quit</code> 后立即在 PC1 执行 <code>netstat -an</code> 看 <b>TIME_WAIT</b>',
+          '打开【抓包】面板，依次点击最前面的三条 TCP 报文，下方的逐层解码会显示 Ethernet II → IP → TCP 三层：记录 SYN / SYN·ACK / ACK',
+          '回到 PC1 输入 <code>quit</code> 退出会话（会话结束后提示符才会回来，才能继续执行命令）',
+          '慢放重演：点 ⏸ 暂停，再执行 telnet，连按 ⏭ 单步，看 SYN 飞出 → SYN·ACK 飞回 → ACK 飞出；看完点 ▶ 继续',
+          '观察 <b>TIME_WAIT</b>：先把仿真倍速调到 <b>0.1×</b>，再输入 <code>quit</code>，提示符回来后马上执行 <code>netstat -an</code>（这个状态约保留 1 分钟）。最后点击【验证】',
         ],
         en: [
-          'On PC1 run <code>netstat -an</code>: no connections yet',
+          'On PC1 run <code>netstat -an</code>: only the header, no connections yet',
           'Run <code>telnet 192.168.1.20</code> and send a line (during the session the terminal input goes to the server)',
           '<b>Double-click Server1</b> and run <code>netstat -an</code> there: record the ESTABLISHED local/foreign addresses',
-          'In the Sniffer, click the first three TCP frames and expand Ethernet II → IP → TCP; record SYN / SYN·ACK / ACK',
-          'Advanced: pause (⏸), redo telnet and step (⏭) through the handshake; after <code>quit</code>, run <code>netstat -an</code> on PC1 to see <b>TIME_WAIT</b>',
+          'In the Sniffer, click the first three TCP frames; the decode view below lists Ethernet II → IP → TCP: record SYN / SYN·ACK / ACK',
+          'Back on PC1 type <code>quit</code> to leave the session (the prompt only returns afterwards, so no other command can run before that)',
+          'Replay in slow motion: pause (⏸), run telnet again and press step (⏭) repeatedly — SYN out, SYN·ACK back, ACK out; then press ▶ to resume',
+          'Watch <b>TIME_WAIT</b>: set the speed to <b>0.1×</b> first, type <code>quit</code>, and run <code>netstat -an</code> as soon as the prompt returns (the state lasts about a minute). Finally press Verify',
         ],
       },
       build() {
@@ -204,23 +242,23 @@
       desc: { zh: '（手册课时 2）按需求从零搭建双房间直播网络：选设备、连线、规划地址、配置参数，用 ping/http 验收。',
               en: '(Manual P2) Build the two-room streaming network from scratch: devices, links, addressing, verify with ping/http.' },
       answer: {
-        zh: '参考方案：A 房 PC0（192.168.10.10/24）+ Server1（192.168.10.20/24，静态）+ PC1（192.168.10.11/24）— Switch1 — Router1（ge0/0: 192.168.10.1，ge0/1: 192.168.20.1）— Switch2 — PC2（192.168.20.10/24，网关 192.168.20.1）。A 房设备网关指向 192.168.10.1。',
-        en: 'Reference: Room A PC0 (192.168.10.10/24), Server1 (192.168.10.20/24 static), PC1 (192.168.10.11/24) — Switch1 — Router1 (ge0/0: 192.168.10.1, ge0/1: 192.168.20.1) — Switch2 — PC2 (192.168.20.10/24, gw 192.168.20.1). Room A hosts use gateway 192.168.10.1.',
+        zh: '参考方案：A 房 推流机 192.168.10.10、直播服务器 192.168.10.20、观看机 192.168.10.11，掩码均为 255.255.255.0，默认网关 192.168.10.1。<br>路由器：接 A 房交换机的接口 192.168.10.1，接 B 房交换机的接口 192.168.20.1（路由器接口不填默认网关）。<br>B 房观看机 192.168.20.10 / 255.255.255.0，默认网关 192.168.20.1。<br>验收结果：ping 通（TTL=127）；tracert 两行——网关一行、服务器一行，经过 1 个路由器；服务器 80 端口 LISTENING；http 返回 HTTP/1.1 200 OK。',
+        en: 'Reference: Room A — streamer 192.168.10.10, live server 192.168.10.20, viewer 192.168.10.11, mask 255.255.255.0, gateway 192.168.10.1.<br>Router: the interface toward the Room A switch is 192.168.10.1, toward the Room B switch 192.168.20.1 (router interfaces get no default gateway).<br>Room B viewer: 192.168.20.10 / 255.255.255.0, gateway 192.168.20.1.<br>Expected results: ping replies (TTL=127); tracert shows two lines — the gateway and the server — i.e. one router; port 80 LISTENING on the server; http returns HTTP/1.1 200 OK.',
       },
       goals: {
         zh: [
-          '<b>需求</b>：A 房间有推流机 PC0 和直播服务器 Server1；B 房间有两台观看 PC（其中一台命名 PC2）。两房间为独立网段，经一台路由器互联',
-          '地址规划：A 网段用 <code>192.168.10.0/24</code>，B 网段用 <code>192.168.20.0/24</code>（自拟每台设备地址并填入记录单）',
-          '放置设备并连线；为所有设备配置 IP/掩码；路由器两个接口分别作两网段网关；PC 配置默认网关；服务器用<b>静态</b>地址',
-          '验收：PC2 <code>ping</code> 服务器 → 通；PC2 <code>tracert</code> 服务器 → 记录跳数；Server1 <code>netstat -an</code> → 80 端口 LISTENING；PC0 <code>http 服务器IP</code> → HTTP/1.1 200 OK',
-          '拓展：与同伴互相制造一处故障（断链/改错掩码或网关），用 ping、ipconfig、tracert 定位修复后，点击【验证】',
+          '<b>需求</b>：A 房间（直播现场）有推流机、直播服务器和 1 台观看机；B 房间有 1 台观看机。两个房间是不同的网段，中间用一台路由器相连',
+          '地址规划：A 网段用 <code>192.168.10.0/24</code>，B 网段用 <code>192.168.20.0/24</code>（自己给每台设备分配地址，填进记录单）',
+          '工具栏选好设备后单击画布放置；点【连线】再依次点击两台设备把它们连起来。给所有设备配 IP 和掩码；路由器接两个房间的接口分别作为各自的网关；每台 PC 和服务器都填默认网关',
+          '验收：B 房观看机 <code>ping</code> 服务器 → 通；<code>tracert</code> 服务器 → 记录跳数；服务器 <code>netstat -an</code> → 80 端口 LISTENING；推流机 <code>http 服务器IP</code> → HTTP/1.1 200 OK',
+          '拓展：和同伴互相制造一处故障（断开链路 / 改错掩码或网关），用 ping、ipconfig、tracert 找出来并修复，然后点击【验证】',
         ],
         en: [
-          '<b>Requirement</b>: Room A has streamer PC0 and Server1; Room B has two viewer PCs (name one PC2). Two subnets joined by one router',
-          'Addressing: room A <code>192.168.10.0/24</code>, room B <code>192.168.20.0/24</code> (assign each host an address and fill in your worksheet)',
-          'Place & link devices; configure IP/mask on everything; the router serves as both gateways; servers use <b>static</b> addresses',
-          'Acceptance: PC2 <code>ping</code> server (ok), <code>tracert</code> (record hops), Server1 <code>netstat -an</code> (80 LISTENING), PC0 <code>http server</code> (200 OK)',
-          'Extension: swap a hidden fault with a partner (broken link / wrong mask or gateway), locate it with ping / ipconfig / tracert, then press Verify',
+          '<b>Requirement</b>: Room A (the live event) has a streamer, a live server and one viewer; Room B has one viewer. The rooms are different subnets, joined by one router',
+          'Addressing: room A uses <code>192.168.10.0/24</code>, room B uses <code>192.168.20.0/24</code> (assign each device an address and fill in your worksheet)',
+          'Pick a device in the toolbar and click the canvas to place it; press Link and click two devices to connect them. Give every device an IP and mask; the router interface toward each room is that room\'s gateway; every PC and the server need a default gateway',
+          'Acceptance: the Room B viewer <code>ping</code>s the server (ok), <code>tracert</code>s it (record hops), the server shows port 80 LISTENING in <code>netstat -an</code>, and the streamer\'s <code>http server-ip</code> returns HTTP/1.1 200 OK',
+          'Extension: hide one fault for a partner (downed link / wrong mask or gateway), find and fix it with ping, ipconfig and tracert, then press Verify',
         ],
       },
       build() { /* 学生从零搭建，本实验不预置拓扑 */ },
@@ -398,14 +436,14 @@
           '在 <code>PC1</code> 执行 <code>telnet 192.168.1.20</code> 前先点击工具栏 <b>⏸ 暂停</b>，输入命令后连按 <b>⏭ 单步</b>：逐帧观察 <code>SYN → SYN·ACK → ACK</code> 三次握手',
           '单击 <code>PC1</code> 或服务器，在右侧属性面板的 TCP 连接表观察 <code>SYN_SENT</code>、<code>SYN_RCVD</code> 和 <code>ESTABLISHED</code> 状态',
           '输入任意文字回车（作为数据发送），再输入 <code>quit</code> 断开：单步观察四次挥手 <code>FIN → ACK → FIN → ACK</code>',
-          '断开后立即在 PC1 执行 <code>netstat</code>：还能看到 <code>TIME_WAIT</code> 状态（等待 2MSL 后才彻底关闭）',
+          '观察 <code>TIME_WAIT</code>：重新 <code>telnet</code> 连一次，把仿真倍速调到 0.1×，输入 <code>quit</code>，然后在 PC1 执行 <code>netstat</code>——这个状态约保留 1 分钟（1× 时只有 6 秒，来不及输入）',
           '再试 <code>http 192.168.1.20</code> 观察完整流程：握手 → GET → 响应 → 服务器主动挥手；把服务器 HTTP 服务关掉重试，观察 <code>RST</code>（连接被拒绝）',
         ],
         en: [
           'Pause the sim (⏸), then run <code>telnet 192.168.1.20</code> on <code>PC1</code> and press <b>step (⏭)</b> repeatedly: watch <code>SYN → SYN·ACK → ACK</code>',
           'Select <code>PC1</code> or the server to watch <code>SYN_SENT</code>, <code>SYN_RCVD</code> and <code>ESTABLISHED</code> in the inspector’s TCP table',
           'Type a line (data), then <code>quit</code>: step through the 4-way close <code>FIN → ACK → FIN → ACK</code>',
-          'Right after closing run <code>netstat</code>: <code>TIME_WAIT</code> lingers for 2MSL',
+          'Watch <code>TIME_WAIT</code>: open a new telnet session, set the speed to 0.1×, type <code>quit</code> and run <code>netstat</code> on PC1 — the state lasts about a minute (only 6 s at 1×)',
           'Try <code>http 192.168.1.20</code>: handshake → GET → response → server-initiated close. Disable HTTP on the server and retry to see <code>RST</code> (refused)',
         ],
       },
@@ -445,13 +483,13 @@
           '需求：PC1（192.168.1.10）必须能 ping 通 PC2（192.168.2.10）',
           '排查思路：先 <code>ping</code> 看现象 → <code>ipconfig</code> 检查本机配置 → <code>tracert</code> 定位断点 → 检查链路状态',
           '共 <b>2 处</b>故障：一处配置错误、一处链路断开（画布上断开的链路显示为红色虚线）',
-          '修好后用实验室面板的【验证】按钮验收；卡住了可以点【显示答案】',
+          '修好后用实验面板的【验证】按钮验收；卡住了请向老师要提示',
         ],
         en: [
           'Goal: PC1 (192.168.1.10) must ping PC2 (192.168.2.10)',
           'Method: <code>ping</code> to observe → <code>ipconfig</code> to check local config → <code>tracert</code> to find the break → check link state',
           'There are <b>2</b> faults: one misconfiguration and one downed link (red dashed line on canvas)',
-          'Verify with the check button; use "Show answer" if stuck',
+          'Verify with the check button; ask your teacher for a hint if stuck',
         ],
       },
       build() {
@@ -497,6 +535,7 @@
 
     init() {
       NS.I18N.onChange(() => { this.renderList(); this.renderActive(); });
+      NS.Teacher.onChange(() => { if (this.active && this.active.answer) this.renderActive(); });
       NS.Bus.on('world:cleared', () => {
         this.active = null;
         this.builtSnapshot = null;
@@ -570,14 +609,6 @@
       chk.textContent = NS.I18N.lang === 'zh' ? '✓ 验证' : '✓ Verify';
       chk.addEventListener('click', () => this.runChecks());
       actions.appendChild(chk);
-      if (lab.answer) {
-        const ans = document.createElement('button');
-        ans.textContent = NS.I18N.lang === 'zh' ? '显示答案' : 'Show answer';
-        ans.addEventListener('click', () => {
-          NS.toast && NS.toast(pick(lab.answer).replace(/<br\s*\/?>/gi, '\n'), 'warn', 9000);
-        });
-        actions.appendChild(ans);
-      }
       const back = document.createElement('button');
       back.textContent = NS.I18N.lang === 'zh' ? '返回列表' : 'Back';
       back.addEventListener('click', () => { this.active = null; this.renderActive(); this.renderList(); });
@@ -587,6 +618,21 @@
       const checks = document.createElement('div');
       checks.id = 'lab-checks';
       div.appendChild(checks);
+
+      /* 参考答案只在教师模式下才渲染进 DOM——学生端连这个节点都不存在 */
+      if (lab.answer && NS.Teacher.unlocked) {
+        const details = document.createElement('details');
+        details.className = 'lab-answer';
+        const summary = document.createElement('summary');
+        summary.textContent = NS.t('teacher.answer');
+        details.appendChild(summary);
+        pick(lab.answer).split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean).forEach(line => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          details.appendChild(p);
+        });
+        div.appendChild(details);
+      }
       box.prepend(div);
     },
 

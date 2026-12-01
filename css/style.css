@@ -206,6 +206,13 @@ svg text { user-select: none; }
 .lab-check.ok { background: rgba(var(--ok-rgb), .1); border-color: rgba(var(--ok-rgb), .35); color: var(--ok-strong); }
 .lab-check.bad { background: rgba(var(--err-rgb), .1); border-color: rgba(var(--err-rgb), .35); color: var(--err-strong); }
 .lab-check .mark { font-weight: 700; }
+/* 参考答案：仅教师模式下渲染（<details> 默认折叠） */
+.lab-answer {
+  margin-top: 10px; padding: 8px 11px; border: 1px dashed var(--line); border-radius: 9px;
+  font-size: 12px; line-height: 1.7; color: var(--text-2);
+}
+.lab-answer summary { cursor: pointer; font-weight: 600; color: var(--logo-text); }
+.lab-answer p { margin-top: 6px; }
 #lab-active .lab-actions { margin-top: 11px; display: flex; gap: 8px; }
 #lab-active .lab-actions button {
   padding: 5px 13px; border-radius: 7px;
@@ -509,6 +516,26 @@ svg text { user-select: none; }
 .modal-body table { border-collapse: collapse; width: 100%; margin: 7px 0; }
 .modal-body th, .modal-body td { border: 1px solid var(--line-soft); padding: 5px 9px; text-align: left; font-size: 12px; }
 .modal-body th { background: var(--bg-2); color: var(--text-2); }
+
+/* 教师模式：工具栏按钮（仅教师模式下显示）与验证弹窗 */
+#btn-teacher[hidden] { display: none; }
+#btn-teacher { border-color: rgba(var(--arpo-rgb), .55); color: var(--warn); }
+.modal-box.modal-sm { width: min(420px, 92vw); }
+.teacher-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.teacher-row label { flex-shrink: 0; color: var(--text); }
+.teacher-row input {
+  flex: 1; min-width: 0; padding: 7px 10px; border-radius: 7px;
+  border: 1px solid var(--input-bd); background: var(--input-bg); color: var(--text);
+  font: inherit; font-family: var(--mono); letter-spacing: .18em;
+}
+.teacher-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.teacher-error { margin-top: 8px; color: var(--err-strong); }
+.teacher-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.teacher-actions button {
+  padding: 6px 14px; border-radius: 7px; border: 1px solid var(--btn-bd); background: var(--bg-2); color: var(--text-2);
+}
+.teacher-actions button[type="submit"] { border-color: rgba(var(--arpo-rgb), .55); color: var(--warn); }
+.teacher-actions button:hover { background: var(--bg-3); color: var(--text); }
 
 #toast-container { position: fixed; top: 56px; right: 14px; z-index: 99; display: flex; flex-direction: column; gap: 8px; }
 .toast {

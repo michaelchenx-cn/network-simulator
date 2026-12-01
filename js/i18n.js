@@ -145,6 +145,20 @@
     'ui.cancel':      { zh: '取消', en: 'Cancel' },
     'ui.langName':    { zh: '中文', en: 'English' },
 
+    /* ── 教师模式（参考答案默认对学生隐藏） ── */
+    'teacher.title':       { zh: '教师验证', en: 'Teacher sign-in' },
+    'teacher.prompt':      { zh: '输入教师口令后，这台浏览器上会显示各实验的参考答案。在公用电脑上用完，请点工具栏的“教师模式”退出。', en: 'Enter the teacher passcode to show reference answers on this browser. On a shared computer, exit afterwards with the “Teacher mode” button in the toolbar.' },
+    'teacher.passcode':    { zh: '口令', en: 'Passcode' },
+    'teacher.unlock':      { zh: '进入教师模式', en: 'Enter teacher mode' },
+    'teacher.wrong':       { zh: '口令不正确', en: 'Incorrect passcode' },
+    'teacher.mode':        { zh: '教师模式', en: 'Teacher mode' },
+    'teacher.modeTitle':   { zh: '当前为教师模式。点击退出，并重新隐藏参考答案', en: 'Teacher mode is on. Click to exit and hide reference answers again' },
+    'teacher.lockConfirm': { zh: '退出教师模式并重新隐藏参考答案？', en: 'Exit teacher mode and hide reference answers again?' },
+    'teacher.unlocked':    { zh: '已进入教师模式：实验面板里可以展开参考答案', en: 'Teacher mode on: reference answers can be expanded in the Labs panel' },
+    'teacher.locked':      { zh: '已退出教师模式，参考答案已隐藏', en: 'Teacher mode off. Reference answers are hidden.' },
+    'teacher.already':     { zh: '当前已经是教师模式', en: 'Teacher mode is already on' },
+    'teacher.answer':      { zh: '参考答案（仅教师可见）', en: 'Reference answer (teachers only)' },
+
     /* ── 事件日志 ── */
     'log.title': { zh: '事件日志（仿真内核）', en: 'Event log (simulation kernel)' },
     'log.clear': { zh: '清空日志', en: 'Clear log' },

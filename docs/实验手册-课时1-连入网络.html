@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>实验手册 · 课时一　连入网络：IP 地址与通信路径</title>
+<meta name="description" content="网络模拟器第二单元上机实验手册（课时一）：查看与配置 IP 地址、ping 与 ARP、默认网关与 tracert。">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<nav class="bar" aria-label="手册导航">
+  <a class="brand" href="../index.html">网络模拟器</a>
+  <span>第二单元 · 实验手册</span>
+  <span class="spacer"></span>
+  <a href="实验手册-课时1-连入网络.html" aria-current="page">课时一</a>
+  <a href="实验手册-课时2-看见协议.html">课时二</a>
+  <button type="button" id="print" title="用浏览器打印，或在打印对话框里选择“另存为 PDF”">打印 / 存为 PDF</button>
+</nav>
+
+<article class="sheet">
+  <header class="masthead">
+    <p class="kicker">网络模拟器 · 上机实验手册</p>
+    <h1>连入网络：<span class="nb">IP 地址</span>与<span class="nb">通信路径</span></h1>
+    <p class="sub">第二单元　直播网络我来建　（第 6 课、第 8 课）</p>
+    <p class="period"><b>01</b><span>课时</span></p>
+  </header>
+
+  <ul class="info" aria-label="学生信息">
+    <li><span>班级</span><i></i></li>
+    <li><span>姓名</span><i></i></li>
+    <li><span>学号</span><i></i></li>
+    <li><span>日期</span><i></i></li>
+  </ul>
+
+  <section class="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h" class="visually-hidden">使用说明</h2>
+    <ol>
+      <li>打开网络模拟器：用浏览器访问 <span class="url">https://network-simulator-shangyin-6gbcyt4s16c1d1ea.webapps.tcloudbase.com</span>，或者双击老师下发的 <code>index.html</code>。</li>
+      <li>操作约定：<b>单击</b>设备是选中，在右侧面板改参数；<b>双击</b>设备是打开命令行终端。命令输入后按回车执行；底部可以切换【终端】【抓包】【事件日志】。</li>
+      <li>本课时的实验都在模拟器的【实验】面板里：点工具栏的【实验】，在“第二单元·两课时实验”一组里点“加载实验”。如果弹出“加载实验并替换当前拓扑？”，点确定。</li>
+      <li>做完每个实验，点实验面板里的“验证”，看结果有没有通过。建议用时 45 分钟。</li>
+    </ol>
+  </section>
+
+  <main>
+    <p class="lead">本课时通过三个实验，学会查看和配置 IP 地址，会用 ping 检测连通性并看到它背后的地址解析（ARP）过程，会用 tracert 追踪通信路径，理解默认网关和路由器的作用。</p>
+
+    <section class="lab" aria-labelledby="lab1-h">
+      <div class="lab-head">
+        <span class="badge">实验一</span>
+        <h2 id="lab1-h">查看与配置 IP 地址</h2>
+        <span class="lab-time">约 15 分钟</span>
+      </div>
+      <p class="aim"><b>实验目的</b>　知道 IP 地址的作用和点分十进制的写法；知道同一网络中的设备不能使用相同的 IP 地址，而且地址必须合法。</p>
+
+      <h3>实验步骤</h3>
+      <ol class="steps">
+        <li>在【实验】面板里加载“课时 1 · 实验一　查看与配置 IP 地址”。画布上已经放好并连好了 PC1、Switch1、PC2。</li>
+        <li>双击 PC1 打开终端，输入 <code>ipconfig</code> 并回车，把 IPv4 地址那一行记在记录单 1-1 里。</li>
+        <li>单击 PC1，在右侧属性面板里把 IP 地址填成 <code>192.168.1.10</code>，子网掩码选 <code>255.255.255.0</code>，按回车；右上角提示 OK 就表示生效了。用同样的方法把 PC2 配成 <code>192.168.1.20</code>。</li>
+        <li>回到 PC1 的终端，再执行一次 <code>ipconfig</code>，和第 2 步对比。</li>
+        <li>把 PC1 的 IP 改成 <code>192.168.1.260</code> 并回车，看右上角的提示。输入框会自动恢复成原来的地址。</li>
+        <li>把 PC2 的 IP 改成和 PC1 一样的 <code>192.168.1.10</code> 并回车，看右上角的提示。看完后把 PC2 改回 <code>192.168.1.20</code>。</li>
+        <li>在 PC1 执行 <code>ipconfig /all</code>，找到“物理地址”一行，记下 PC1 网卡的 MAC 地址。然后点“验证”。</li>
+      </ol>
+
+      <div class="records">
+        <h3>实验记录</h3>
+        <table class="record">
+          <caption>记录单 1-1</caption>
+          <thead><tr><th scope="col" style="width:48%">观察项</th><th scope="col">记录</th></tr></thead>
+          <tbody>
+            <tr><td>还没配置时，<code>ipconfig</code> 显示的 IPv4 地址是</td><td><span class="fill" style="width:9em"></span></td></tr>
+            <tr><td>配置后 PC1 的 IPv4 地址 / 子网掩码</td><td><span class="fill" style="width:8.5em"></span> / <span class="fill" style="width:8.5em"></span></td></tr>
+            <tr><td>这个地址属于（课本 6.1）</td><td><span class="opt">公用地址</span><span class="opt">私有地址</span></td></tr>
+            <tr><td>把末位改成 260 时，右上角的提示是</td><td><span class="opt">IP 地址格式不正确</span><span class="opt">存在重复地址</span></td></tr>
+            <tr><td>两台设备用同一个地址时，右上角的提示是</td><td><span class="opt">IP 地址格式不正确</span><span class="opt">存在重复地址</span></td></tr>
+            <tr><td>PC1 网卡的物理地址（MAC）</td><td><span class="fill" style="width:13em"></span></td></tr>
+          </tbody>
+        </table>
+
+        <aside class="callout">
+          <b>思考</b>　课本第 6 课的实验里，把本机 IP 改成教师用机的 IP，会看到什么现象？你在第 6 步看到的是不是同一回事？
+          <div class="answer" aria-label="作答区"><i></i><i></i></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="lab" aria-labelledby="lab2-h">
+      <div class="lab-head">
+        <span class="badge">实验二</span>
+        <h2 id="lab2-h">ping 连通测试与 ARP</h2>
+        <span class="lab-time">约 10 分钟</span>
+      </div>
+      <p class="aim"><b>实验目的</b>　会用 ping 检测设备是否接入了网络；知道 ping 之前系统要先做一次 ARP 地址解析，把对方的 IP 地址对应到 MAC 地址。</p>
+
+      <h3>实验步骤</h3>
+      <ol class="steps">
+        <li>加载“课时 1 · 实验二　ping 连通测试与 ARP”（两台 PC 的地址已经配好）。点底部的【抓包】，“捕获点”保持“所有链路”。</li>
+        <li>双击 PC1，执行 <code>ping 192.168.1.20</code>。注意看两处：终端里每一条回复的字节数、时间和 TTL；画布上先后飞过的报文——最先飞出的是黄色的 ARP 广播，之后才是青色的 ICMP。</li>
+        <li>在抓包列表里点第一行（协议是 ARP）。列表下方会显示这条报文的逐层解码，找到“目的 MAC”一行，看它是不是 FF:FF:FF:FF:FF:FF（广播）。
+          <span class="tip">同一条报文在列表里会出现两次，因为它每经过一段链路就被记录一次。</span></li>
+        <li>在 PC1 执行 <code>arp -a</code>，把 192.168.1.20 对应的物理地址记下来。再双击 PC2 执行 <code>ipconfig /all</code>，对比两处看到的 PC2 物理地址。</li>
+        <li>双击 PC2，执行 <code>ping 192.168.1.10</code>（反向测试）。然后点“验证”。</li>
+      </ol>
+
+      <div class="records">
+        <h3>实验记录</h3>
+        <ol class="record-list">
+          <li>ping 通时，每条回复显示：字节 = <span class="fill" style="width:4em"></span>，时间 = <span class="fill" style="width:6em"></span>，TTL = <span class="fill" style="width:4em"></span>。</li>
+          <li>排在 ICMP 前面的报文，协议是 <span class="fill" style="width:7em"></span>，它的目的 MAC 是 <span class="fill" style="width:13em"></span>（单播 / 广播）。</li>
+          <li><code>arp -a</code> 查到 192.168.1.20 的物理地址是 <span class="fill" style="width:13em"></span>；PC2 自己用 <code>ipconfig /all</code> 看到的物理地址是 <span class="fill" style="width:13em"></span>。</li>
+          <li>这两个地址是否相同：<span class="opt">相同</span><span class="opt">不同</span>。由此可知，ARP 的作用是：
+            <div class="answer" aria-label="作答区"><i></i></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lab" aria-labelledby="lab3-h">
+      <div class="lab-head">
+        <span class="badge">实验三</span>
+        <h2 id="lab3-h">默认网关与 tracert 路径追踪</h2>
+        <span class="lab-time">约 15 分钟</span>
+      </div>
+      <p class="aim"><b>实验目的</b>　会用 tracert 追踪通信路径、数出经过的路由器；理解默认网关就是本机通信时经过的第一个路由器（课本 8.1、8.2）。</p>
+
+      <h3>实验步骤</h3>
+      <ol class="steps">
+        <li>加载“课时 1 · 实验三　默认网关与 tracert 路径追踪”。拓扑是 PC1—Router1—Router2—PC2，地址和路由都已经配好。</li>
+        <li>双击 PC1，执行 <code>ipconfig</code>，找到“默认网关”一行——它就是通信要经过的第一个路由器。</li>
+        <li>执行 <code>tracert 192.168.2.10</code>。每输出一行代表一跳，每行有 3 个时间值。</li>
+        <li>数一数：从 PC1 到 PC2，一共经过了几个路由器（不算 PC1 和 PC2 自己）。</li>
+        <li>单击画布上 Router1 和 Router2 之间的那条线，在右侧属性面板把“链路状态”点成“断开”（这条线会变成红色虚线）。再执行一次 <code>tracert 192.168.2.10</code>：第 1 跳仍然正常应答，从第 2 跳开始显示三个星号和“请求超时”。
+          <span class="tip">看到第 2 跳的结果后按 Ctrl+C 中断。不中断的话它会一直试到第 30 跳，要等 5 分钟左右。</span></li>
+        <li>把“链路状态”点回“连通”。双击 Router1，执行 <code>show ip route</code>，看看路由器自己保存的路由表。最后点“验证”。</li>
+      </ol>
+
+      <div class="records">
+        <h3>实验记录</h3>
+        <ol class="record-list">
+          <li>PC1 的默认网关是 <span class="fill" style="width:9em"></span>，它对应拓扑里的 <span class="fill" style="width:8em"></span>（设备名）。</li>
+          <li>tracert 一共显示 <span class="fill" style="width:3.5em"></span> 行，也就是经过了 <span class="fill" style="width:3.5em"></span> 个路由器。三行的 IP 地址依次是：
+            <div class="fills"><span class="fill" style="width:11em"></span>　　<span class="fill" style="width:11em"></span>　　<span class="fill" style="width:11em"></span></div></li>
+          <li>断开中间的链路后，tracert 第 1 跳 <span class="opt">正常应答</span><span class="opt">超时</span>，从第 <span class="fill" style="width:3.5em"></span> 跳开始显示“请求超时”。</li>
+          <li>课本 8.2：路由器转发时查的是 <span class="fill" style="width:7em"></span> 表，表里记录的主要是“<span class="fill" style="width:7em"></span>”，而不是最终的目的地。</li>
+        </ol>
+      </div>
+
+      <aside class="callout">
+        <b>小结</b>　报文每经过一台路由器叫作一跳。路由器查路由表决定“下一站”是谁，一站一站接力，把报文送到目的地——这就是第 4 课讲的“存储转发”。
+      </aside>
+    </section>
+
+    <section class="appendix" aria-labelledby="app-h">
+      <div class="lab-head">
+        <span class="badge">附录</span>
+        <h2 id="app-h">本课时命令速查卡</h2>
+      </div>
+      <table>
+        <thead><tr><th scope="col" style="width:32%">命令</th><th scope="col">作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>ipconfig</code></td><td>查看本机的 IP 地址、子网掩码和默认网关</td></tr>
+          <tr><td><code>ipconfig /all</code></td><td>显示更详细的信息，包括网卡的物理地址（MAC）</td></tr>
+          <tr><td><code>ping 对方IP</code></td><td>检测能不能和对方通信；回复里有字节数、时间和 TTL</td></tr>
+          <tr><td><code>arp -a</code></td><td>查看 ARP 缓存：已经知道的 IP 地址和 MAC 地址的对应关系</td></tr>
+          <tr><td><code>tracert 目标IP</code></td><td>追踪并显示到达目标经过的每一跳</td></tr>
+          <tr><td><code>Ctrl+C</code></td><td>中断正在运行的命令（例如一直等结果的 tracert、不停发的 ping -t）</td></tr>
+        </tbody>
+      </table>
+      <p class="callout"><b>课后延伸</b>　下面两项模拟器暂时做不了，需要用真正联网的计算机，由老师安排。① 访问 IP 查询网站，比较本机的 IP 地址和上网时对外显示的 IP 地址，想一想它们为什么不一样。② 用 <code>ipconfig</code> 查看本机的 IPv6 地址。</p>
+    </section>
+  </main>
+
+  <footer class="colophon">依据教材第二单元《直播网络我来建》编写 · 配套网络模拟器使用</footer>
+</article>
+
+<script>
+  document.getElementById('print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>

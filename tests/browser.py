@@ -1,12 +1,14 @@
 """可选的桌面浏览器回归检查，需要 Python Playwright。"""
 import argparse
 import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
+TEACHER_PASSCODE = re.search(r"const TEACHER_PASSCODE = '([^']+)'", (ROOT / 'js' / 'labs.js').read_text(encoding='utf-8')).group(1)
 
 
 def main():
@@ -362,6 +364,59 @@ def main():
                 check(older.evaluate("JSON.parse(localStorage.getItem('ns.topo')).devices.map(d => d.name)") ==
                       ['Router1', 'Server1'] and older.evaluate("[...NS.world.devices.values()].some(d => d.name === 'PC1')"),
                       '旧标签页编辑时保留其画布和另一页的最新存档')
+
+            # ── 教师模式：参考答案默认不渲染进页面，#teacher + 口令后才出现 ──
+            with browser.new_context(viewport={'width': 1440, 'height': 1000}, locale='zh-CN') as teachers:
+                page = teachers.new_page()
+                page.on('dialog', lambda dialog: dialog.accept())
+                teacher_errors = []
+                page.on('pageerror', lambda error: teacher_errors.append(str(error)))
+                page.on('console', lambda message: teacher_errors.append(message.text) if message.type == 'error' else None)
+                url = (ROOT / 'index.html').as_uri()
+
+                def open_labs():
+                    if page.evaluate("document.getElementById('labs-panel').classList.contains('collapsed')"):
+                        page.locator('#btn-labs').click()
+
+                page.goto(url)
+                page.wait_for_load_state('networkidle')
+                open_labs()
+                load_lab(page, 'unit2-5')
+                check(page.evaluate('NS.Teacher.unlocked === false') and page.locator('.lab-answer').count() == 0 and
+                      '答案' not in page.locator('#lab-active').inner_text() and not page.locator('#btn-teacher').is_visible(),
+                      '学生端：页面里没有参考答案，也没有教师模式入口')
+                page.goto(url + '#teacher')
+                check(page.locator('#teacher-dialog').evaluate('d => d.open') and page.url == url and
+                      page.locator('#teacher-passcode').evaluate('d => d === document.activeElement'),
+                      '已打开的页面网址加 #teacher：弹出教师验证，口令框获得焦点，地址栏去掉标记')
+                page.locator('#teacher-passcode').fill('000000')
+                page.locator('#teacher-passcode').press('Enter')
+                check(page.locator('#teacher-dialog').evaluate('d => d.open') and page.locator('#teacher-error').is_visible() and
+                      page.evaluate('NS.Teacher.unlocked === false'), '口令错误：提示错误，答案仍不显示')
+                page.locator('#teacher-passcode').fill(TEACHER_PASSCODE)
+                page.locator('#teacher-passcode').press('Enter')
+                check(not page.locator('#teacher-dialog').evaluate('d => d.open') and page.evaluate('NS.Teacher.unlocked === true') and
+                      page.locator('#btn-teacher').is_visible(), '口令正确：进入教师模式')
+                open_labs()
+                load_lab(page, 'unit2-5')
+                answer = page.locator('#lab-active .lab-answer')
+                check(answer.count() == 1 and not answer.evaluate('d => d.open') and '192.168.10.20' in answer.text_content(),
+                      '教师模式：参考答案默认折叠')
+                answer.locator('summary').click()
+                check(answer.evaluate('d => d.open') and '192.168.10.20' in answer.inner_text(), '教师模式：点击后展开参考答案')
+                page.reload()
+                page.wait_for_load_state('networkidle')
+                open_labs()
+                load_lab(page, 'unit2-5')
+                check(page.locator('#lab-active .lab-answer').count() == 1 and page.locator('#btn-teacher').is_visible(), '刷新后仍保持教师模式')
+                page.locator('#btn-teacher').click()
+                check(page.evaluate('NS.Teacher.unlocked === false') and page.locator('#lab-active .lab-answer').count() == 0 and
+                      not page.locator('#btn-teacher').is_visible(), '退出教师模式：参考答案从页面中移除')
+                page.goto('about:blank')
+                page.goto(url + '#teacher')
+                page.wait_for_load_state('networkidle')
+                check(page.locator('#teacher-dialog').evaluate('d => d.open'), '直接用带 #teacher 的网址打开：同样弹出教师验证')
+                check(not teacher_errors, f'教师模式无脚本错误 {teacher_errors}')
 
             print(f'\n浏览器回归通过 {checks} 项', flush=True)
         finally:

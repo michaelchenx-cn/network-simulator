@@ -107,7 +107,7 @@
 <ul style="margin-left:18px;">
 <li>报文配色：黄=ARP，青=ICMP，绿=SYN，灰=ACK，蓝=数据，橙=FIN，红=ICMP错误/RST</li>
 <li>断开链路 / 关机 / 设置丢包率可制造故障，用于排障教学</li>
-<li>实验面板（工具栏【实验】）内置 5 个带验收的课堂实验</li>
+<li>实验面板（工具栏【实验】）内置 10 个带验收的实验：两课时实验 5 个、基础练习 5 个</li>
 </ul>`;
       }
       return `
@@ -146,6 +146,7 @@
       NS.Canvas.init();
       NS.Sniffer.init();
       NS.Sniffer.bind();
+      NS.Teacher.init();
       NS.Labs.init();
       NS.Inspector.show(null);
 
@@ -183,6 +184,35 @@
       if (!('closedBy' in HTMLDialogElement.prototype)) {
         $('modal-help').addEventListener('click', (e) => { if (e.target === $('modal-help')) $('modal-help').close(); });
       }
+
+      /* ── 教师模式：参考答案默认隐藏；在网址后加 #teacher 并输入口令进入 ── */
+      const teacherDialog = $('teacher-dialog'), passcodeInput = $('teacher-passcode'), teacherError = $('teacher-error');
+      const openTeacherDialog = () => {
+        teacherError.hidden = true;
+        passcodeInput.value = '';
+        if (!teacherDialog.open) teacherDialog.showModal();
+      };
+      $('teacher-form').addEventListener('submit', (e) => {
+        e.preventDefault();                          // 口令不对时弹层保持打开
+        if (NS.Teacher.unlock(passcodeInput.value)) teacherDialog.close();
+        else { teacherError.hidden = false; passcodeInput.select(); }
+      });
+      teacherDialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => teacherDialog.close()));
+      $('btn-teacher').addEventListener('click', () => { if (confirm(NS.t('teacher.lockConfirm'))) NS.Teacher.lock(); });
+      NS.Teacher.onChange((on) => {
+        $('btn-teacher').hidden = !on;
+        NS.toast(NS.t(on ? 'teacher.unlocked' : 'teacher.locked'), on ? 'ok' : 'info');
+      });
+      $('btn-teacher').hidden = !NS.Teacher.unlocked;
+      /* 已打开的页面上改网址回车不会重新加载页面，所以 hashchange 也要响应 */
+      const onTeacherHash = () => {
+        if (location.hash !== '#teacher') return;
+        try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { location.hash = ''; }   // 地址栏不再显示 #teacher
+        if (NS.Teacher.unlocked) NS.toast(NS.t('teacher.already'), 'info');
+        else openTeacherDialog();
+      };
+      window.addEventListener('hashchange', onTeacherHash);
+      onTeacherHash();
 
       /* 仿真状态按钮 */
       const runButton = $('btn-run');

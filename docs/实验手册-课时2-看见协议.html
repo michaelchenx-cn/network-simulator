@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>实验手册 · 课时二　看见协议：连接、握手与组网</title>
+<meta name="description" content="网络模拟器第二单元上机实验手册（课时二）：netstat 与 TCP 三次握手、综合组网搭建校园直播网络。">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<nav class="bar" aria-label="手册导航">
+  <a class="brand" href="../index.html">网络模拟器</a>
+  <span>第二单元 · 实验手册</span>
+  <span class="spacer"></span>
+  <a href="实验手册-课时1-连入网络.html">课时一</a>
+  <a href="实验手册-课时2-看见协议.html" aria-current="page">课时二</a>
+  <button type="button" id="print" title="用浏览器打印，或在打印对话框里选择“另存为 PDF”">打印 / 存为 PDF</button>
+</nav>
+
+<article class="sheet">
+  <header class="masthead">
+    <p class="kicker">网络模拟器 · 上机实验手册</p>
+    <h1>看见协议：<span class="nb">连接</span>、握手与组网</h1>
+    <p class="sub">第二单元　直播网络我来建　（第 5 课、第 9 课、第 10 课）</p>
+    <p class="period"><b>02</b><span>课时</span></p>
+  </header>
+
+  <ul class="info" aria-label="学生信息">
+    <li><span>班级</span><i></i></li>
+    <li><span>姓名</span><i></i></li>
+    <li><span>学号</span><i></i></li>
+    <li><span>日期</span><i></i></li>
+  </ul>
+
+  <section class="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h" class="visually-hidden">使用说明</h2>
+    <ol>
+      <li>打开网络模拟器：用浏览器访问 <span class="url">https://network-simulator-shangyin-6gbcyt4s16c1d1ea.webapps.tcloudbase.com</span>，或者双击老师下发的 <code>index.html</code>。</li>
+      <li>操作约定：<b>单击</b>设备是选中，在右侧面板改参数；<b>双击</b>设备是打开命令行终端。命令输入后按回车执行；底部可以切换【终端】【抓包】【事件日志】。</li>
+      <li>本课时的实验都在模拟器的【实验】面板里：点工具栏的【实验】，在“第二单元·两课时实验”一组里点“加载实验”。如果弹出“加载实验并替换当前拓扑？”，点确定。</li>
+      <li>做完每个实验，点实验面板里的“验证”，看结果有没有通过。建议用时 45 分钟。</li>
+    </ol>
+  </section>
+
+  <main>
+    <p class="lead">本课时先用 netstat 和抓包“看见”TCP 的三次握手，再综合运用组网知识，从零搭出一个能直播的小型网络。</p>
+
+    <section class="lab" aria-labelledby="lab4-h">
+      <div class="lab-head">
+        <span class="badge">实验四</span>
+        <h2 id="lab4-h">netstat 与 TCP“三次握手”</h2>
+        <span class="lab-time">约 20 分钟</span>
+      </div>
+      <p class="aim"><b>实验目的</b>　会用 netstat 查看 TCP 连接和它的状态；会借助抓包结果，分析出三次握手 SYN → SYN·ACK → ACK 的过程（课本 9.2）。</p>
+
+      <h3>实验步骤</h3>
+      <ol class="steps">
+        <li>加载“课时 2 · 实验四　netstat 与 TCP 三次握手”。拓扑是 PC1 和 Server1。</li>
+        <li>双击 PC1，执行 <code>netstat -an</code>：只有表头，一条连接也没有。</li>
+        <li>执行 <code>telnet 192.168.1.20</code>。连上以后随便发一句话再回车，服务器会把这句话回显出来。
+          <span class="tip">注意：会话期间你输入的内容都会发给服务器，这并不是在执行命令。要等会话结束、提示符回来，才能继续执行命令。</span></li>
+        <li>双击 Server1，在它的终端里执行 <code>netstat -an</code>。找到状态是 ESTABLISHED（已建立）的那一行，记下两边的地址和端口。</li>
+        <li>点底部的【抓包】，从上往下看协议是 TCP 的报文：SYN 会出现两次，接着 SYN·ACK 出现两次，再是 ACK 出现两次。每种点开一条，看列表下方的逐层解码（Ethernet II → IP → TCP），把 IP、端口和标识填进记录单 2-1。</li>
+        <li>回到 PC1，输入 <code>quit</code> 并回车退出会话，等提示符回来。</li>
+        <li>慢放重演：点工具栏的 ⏸ 暂停，再执行一次 <code>telnet 192.168.1.20</code>，然后一下一下点 ⏭ 单步，看报文怎样走：SYN 从 PC1 发出 → 到达服务器，SYN·ACK 发回 → 回到 PC1，ACK 发出。看完点 ▶ 继续。</li>
+        <li>观察 TIME_WAIT：把工具栏的“仿真倍速”调到 0.1×，输入 <code>quit</code>，提示符一回来就执行 <code>netstat -an</code>，找到状态是 TIME_WAIT 的那一行。最后点“验证”。
+          <span class="tip">这个状态大约保留 1 分钟。如果不调慢倍速，它只保留 6 秒左右，来不及输入命令。</span></li>
+      </ol>
+
+      <div class="records">
+        <h3>实验记录</h3>
+        <ol class="record-list">
+          <li>服务器上 <code>netstat -an</code> 里 ESTABLISHED 的那一行：本地地址 <span class="fill" style="width:11em"></span>，外部地址 <span class="fill" style="width:11em"></span>。</li>
+        </ol>
+      </div>
+      <table class="record">
+        <caption>记录单 2-1　三次握手的三个报文（按先后顺序）</caption>
+        <thead><tr><th scope="col" style="width:10%">次序</th><th scope="col" style="width:32%">源 IP : 端口</th><th scope="col" style="width:32%">目标 IP : 端口</th><th scope="col">标识（Flags）</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:center">1</td><td></td><td></td><td></td></tr>
+          <tr><td style="text-align:center">2</td><td></td><td></td><td></td></tr>
+          <tr><td style="text-align:center">3</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <ol class="record-list from-2">
+        <li>一条 TCP 连接由 <span class="fill" style="width:3.5em"></span> 个报文建立起来。</li>
+        <li>quit 之后，<code>netstat -an</code> 显示的状态是 <span class="fill" style="width:9em"></span>，说明连接 <span class="opt">立刻</span><span class="opt">过一会儿</span>才完全释放。</li>
+        <li>每条报文从外到内分成 <span class="fill" style="width:3.5em"></span> 层，分别是 <span class="fill" style="width:8em"></span> → <span class="fill" style="width:5em"></span> → <span class="fill" style="width:5em"></span>，这体现了课本第 5 课讲的 <span class="fill" style="width:7em"></span> 思想。</li>
+      </ol>
+    </section>
+
+    <section class="lab" aria-labelledby="lab5-h">
+      <div class="lab-head">
+        <span class="badge">实验五</span>
+        <h2 id="lab5-h">综合组网：校园直播网络</h2>
+        <span class="lab-time">约 20 分钟</span>
+      </div>
+      <p class="aim"><b>实验目的</b>　综合运用设备选择、连接和网络参数设置的知识，从零搭出一个能直播的小型网络，并用命令验收（课本第 10 课）。</p>
+
+      <h3>任务需求</h3>
+      <p>校园读书节要直播。A 房间（直播现场）有推流机、直播服务器和 1 台观看机；B 房间有 1 台观看机。两个房间使用不同的网段，中间用一台路由器连接。</p>
+      <table>
+        <caption>需要准备的设备</caption>
+        <thead><tr><th scope="col" style="width:20%">设备</th><th scope="col" style="width:42%">角色</th><th scope="col">连到哪里</th></tr></thead>
+        <tbody>
+          <tr><td>PC</td><td>推流机（A 房间）</td><td>A 房间的交换机</td></tr>
+          <tr><td>服务器</td><td>直播服务器（A 房间）</td><td>A 房间的交换机</td></tr>
+          <tr><td>PC</td><td>观看机（A 房间）</td><td>A 房间的交换机</td></tr>
+          <tr><td>PC</td><td>观看机（B 房间）</td><td>B 房间的交换机</td></tr>
+          <tr><td>交换机 2 台</td><td>A 房间、B 房间各 1 台</td><td>两台交换机分别接到路由器的两个接口</td></tr>
+          <tr><td>路由器</td><td>连接两个房间</td><td>——</td></tr>
+        </tbody>
+      </table>
+
+      <h3>实验步骤</h3>
+      <ol class="steps">
+        <li>加载“课时 2 · 实验五　综合组网：校园直播网络”（空画布）。先做地址规划：A 房间用 <code>192.168.10.0/24</code>，B 房间用 <code>192.168.20.0/24</code>，给每台设备想好地址，填进记录单 2-2。</li>
+        <li>放置设备：在工具栏点 PC、服务器、交换机或路由器，再到画布上单击一下放一台。连线：点工具栏的“连线”，再依次单击要连起来的两台设备。按上面的表全部连好。</li>
+        <li>配置参数：单击每台设备，在右侧填 IP 地址、子网掩码和默认网关（填完按回车）。路由器不填默认网关，它的两个接口分别填两个房间的网关地址。</li>
+        <li>验收一：双击 B 房间的观看机，执行 <code>ping 服务器的IP</code>，应该能 ping 通。</li>
+        <li>验收二：接着执行 <code>tracert 服务器的IP</code>，记下经过了几跳。</li>
+        <li>验收三：双击直播服务器，执行 <code>netstat -an</code>，找到 80 端口、状态是 LISTENING 的那一行（直播服务正在等待连接）。</li>
+        <li>验收四：双击推流机，执行 <code>http 服务器的IP</code>，模拟打开直播页面，应该看到 HTTP/1.1 200 OK。最后点“验证”。</li>
+        <li>拓展（两人一组）：请同伴在你的网络里制造一处故障——断开一条链路，或者改错某台设备的子网掩码、默认网关。你用 ping、ipconfig、tracert 找出原因并修好，然后两人交换角色。</li>
+      </ol>
+
+      <div class="records">
+        <h3>实验记录</h3>
+        <table class="record">
+          <caption>记录单 2-2　地址规划</caption>
+          <thead><tr><th scope="col" style="width:34%">设备</th><th scope="col" style="width:24%">画布上的设备名</th><th scope="col" style="width:22%">IP 地址</th><th scope="col">默认网关</th></tr></thead>
+          <tbody>
+            <tr><td>推流机</td><td></td><td></td><td></td></tr>
+            <tr><td>直播服务器</td><td></td><td></td><td></td></tr>
+            <tr><td>A 房间观看机</td><td></td><td></td><td></td></tr>
+            <tr><td>B 房间观看机</td><td></td><td></td><td></td></tr>
+            <tr><td>路由器接 A 房间的接口</td><td>——</td><td></td><td>——（不填）</td></tr>
+            <tr><td>路由器接 B 房间的接口</td><td>——</td><td></td><td>——（不填）</td></tr>
+          </tbody>
+        </table>
+        <ol class="record-list">
+          <li>B 房间观看机 ping 服务器：<span class="opt">通</span><span class="opt">不通</span>；回复里的 TTL 是 <span class="fill" style="width:4em"></span>。</li>
+          <li>tracert 一共显示 <span class="fill" style="width:3.5em"></span> 行，也就是经过了 <span class="fill" style="width:3.5em"></span> 个路由器。</li>
+          <li>推流机执行 http 命令后，看到的状态行是 <span class="fill" style="width:12em"></span>。</li>
+          <li>拓展·故障排查：我遇到的现象、用到的命令和找到的原因：
+            <div class="answer" aria-label="作答区"><i></i><i></i></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="appendix" aria-labelledby="app-h">
+      <div class="lab-head">
+        <span class="badge">附录</span>
+        <h2 id="app-h">本课时命令速查卡</h2>
+      </div>
+      <table>
+        <thead><tr><th scope="col" style="width:32%">命令</th><th scope="col">作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>netstat -an</code></td><td>查看本机的 TCP 连接和状态：LISTENING、ESTABLISHED、TIME_WAIT 等</td></tr>
+          <tr><td><code>telnet 对方IP</code></td><td>和对方建立一个 TCP 会话；会话期间输入的内容会发给对方</td></tr>
+          <tr><td><code>quit</code></td><td>退出 telnet 会话（这是发给对方的内容，不是本机的命令）</td></tr>
+          <tr><td><code>http 服务器IP</code></td><td>模拟浏览器访问网页：握手 → 发出请求 → 收到 200 OK → 关闭</td></tr>
+          <tr><td><code>ping / tracert</code></td><td>检测连通、追踪路径，排查网络故障时最常用</td></tr>
+          <tr><td><code>show ip route</code></td><td>在路由器上查看路由表（在交换机上用 <code>show mac</code> 查看 MAC 地址表）</td></tr>
+        </tbody>
+      </table>
+      <p class="callout"><b>完成以后</b>　两个课时都做完的同学，可以试试【实验】面板“基础练习”里的“网络故障排查”。</p>
+    </section>
+  </main>
+
+  <footer class="colophon">依据教材第二单元《直播网络我来建》编写 · 配套网络模拟器使用</footer>
+</article>
+
+<script>
+  document.getElementById('print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>

@@ -954,6 +954,29 @@ section('T10 第二单元两课时内置实验');
   }
 }
 
+/* ─────────── T11 参考答案仅教师可见 ─────────── */
+section('T11 参考答案仅教师可见');
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'labs.js'), 'utf8');
+  const passcode = (src.match(/const TEACHER_PASSCODE\s*=\s*'([^']+)'/) || [])[1];
+  assert(typeof passcode === 'string' && passcode.length >= 6, '源码中定义了教师口令（至少 6 位）');
+  NS.Teacher.lock();
+  assert(NS.Teacher.unlocked === false, '默认不是教师模式（参考答案隐藏）');
+  assert(NS.Teacher.unlock('not-the-passcode') === false && NS.Teacher.unlocked === false, '错误口令被拒绝');
+  assert(NS.Teacher.unlock(`  ${passcode}  `) === true && NS.Teacher.unlocked === true, '正确口令进入教师模式');
+  NS.Teacher.lock();
+  assert(NS.Teacher.unlocked === false, 'lock() 后重新隐藏');
+  let notified = null;
+  const off = NS.Teacher.onChange(v => { notified = v; });
+  NS.Teacher.unlock(passcode); NS.Teacher.lock();
+  off();
+  assert(notified === false, '模式变化会通知界面刷新');
+  const withAnswer = NS.LABS.filter(l => l.answer).map(l => l.id);
+  assert(withAnswer.length >= 3, `带参考答案的实验：${withAnswer.join('、')}`);
+  const studentText = NS.LABS.map(l => [...l.goals.zh, ...l.goals.en, l.desc.zh, l.desc.en].join('\n')).join('\n');
+  assert(!/显示答案|Show answer/.test(studentText), '学生看到的任务说明里不再提到“显示答案”');
+}
+
 assert(runtimeErrors.length === 0, '协议事件和命令执行无被捕获的运行时异常');
 
 /* ─────────── 输出 ─────────── */

@@ -63,6 +63,7 @@
   <div class="tb-spacer"></div>
 
   <div class="tb-group" id="tb-tools">
+    <button id="btn-teacher" data-i18n="teacher.mode" data-i18n-title="teacher.modeTitle" hidden>教师模式</button>
     <button id="btn-labs" data-i18n="tb.labs">实验</button>
     <button id="btn-theme" data-i18n-title="tb.theme">☀️</button>
     <button id="btn-lang">中 / EN</button>
@@ -143,6 +144,22 @@
     <div class="modal-head"><span id="help-title" data-i18n="help.title">使用帮助</span><button class="modal-close" data-i18n-title="ui.close" autofocus>✕</button></div>
     <div id="help-body" class="modal-body"></div>
   </div>
+</dialog>
+
+<!-- 弹层：教师验证。参考答案默认对学生隐藏；在网址后加 #teacher 打开此窗口 -->
+<dialog id="teacher-dialog" class="modal" aria-labelledby="teacher-title" closedby="any">
+  <form class="modal-box modal-sm" id="teacher-form" novalidate>
+    <div class="modal-head"><span id="teacher-title" data-i18n="teacher.title">教师验证</span><button type="button" class="modal-close" data-close data-i18n-title="ui.close">✕</button></div>
+    <div class="modal-body">
+      <p data-i18n="teacher.prompt">输入教师口令后，这台浏览器上会显示各实验的参考答案。在公用电脑上用完，请点工具栏的“教师模式”退出。</p>
+      <p class="teacher-row"><label for="teacher-passcode" data-i18n="teacher.passcode">口令</label><input id="teacher-passcode" type="password" autocomplete="off" spellcheck="false" autofocus></p>
+      <p id="teacher-error" class="teacher-error" role="alert" hidden data-i18n="teacher.wrong">口令不正确</p>
+      <div class="teacher-actions">
+        <button type="button" data-close data-i18n="ui.cancel">取消</button>
+        <button type="submit" data-i18n="teacher.unlock">进入教师模式</button>
+      </div>
+    </div>
+  </form>
 </dialog>
 
 <div id="toast-container"></div>
