@@ -19,6 +19,7 @@
   function row(labelTxt, inputEl) {
     const r = document.createElement('div'); r.className = 'insp-row';
     const l = document.createElement('label'); l.textContent = labelTxt;
+    if (inputEl.id) l.htmlFor = inputEl.id;
     r.append(l, inputEl); return r;
   }
   function inputEl(value, { readonly = false, placeholder = '', width = null } = {}) {
@@ -28,10 +29,10 @@
     if (placeholder) i.placeholder = placeholder;
     return i;
   }
-  function maskSelect(current, { compact = false, allowEmpty = true } = {}) {
+  function maskSelect(current, { compact = false, emptyLabel = '—' } = {}) {
     const select = document.createElement('select');
     select.setAttribute('aria-label', t('insp.mask'));
-    if (allowEmpty) select.add(new Option('—', ''));
+    if (emptyLabel !== null) select.add(new Option(emptyLabel, ''));
     const currentPrefix = current ? NS.IP.maskLen(current) : null;
     for (let prefix = 32; prefix >= 0; prefix--) {
       const mask = NS.IP.str(NS.IP.maskOf(prefix));
@@ -127,11 +128,13 @@
     },
 
     renderHostIfaces(b, dev) {
-      dev.interfaces.forEach(ifce => {
+      dev.interfaces.forEach((ifce, index) => {
         const macIn = inputEl(NS.macWin(ifce.mac), { readonly: true });
-        const ipIn = inputEl(ifce.ip, { placeholder: '192.168.1.10' });
-        const maskSel = maskSelect(ifce.mask);
-        const gwIn = inputEl(ifce.gw, { placeholder: '192.168.1.1' });
+        const ipIn = inputEl(ifce.ip);
+        ipIn.id = `insp-host-ip-${index}`;
+        const maskSel = maskSelect(ifce.mask, { emptyLabel: '' });
+        const gwIn = inputEl(ifce.gw);
+        gwIn.id = `insp-host-gateway-${index}`;
         const apply = () => {
           const err = dev.setIfConfig(ifce.name, { ip: ipIn.value.trim(), mask: maskSel.value, gw: gwIn.value.trim() });
           ipIn.value = ifce.ip; maskSel.value = ifce.mask; gwIn.value = ifce.gw;
@@ -205,7 +208,7 @@
         rt.appendChild(tr);
       });
       const dIn = inputEl('', { placeholder: '192.168.2.0', width: 90 }); dIn.style.fontSize = '11px';
-      const mSel = maskSelect('255.255.255.0', { compact: true, allowEmpty: false }); mSel.style.fontSize = '11px';
+      const mSel = maskSelect('255.255.255.0', { compact: true, emptyLabel: null }); mSel.style.fontSize = '11px';
       mSel.querySelector('option[value="0.0.0.0"]').textContent = t('insp.defaultRoute');
       const nIn = inputEl('', { placeholder: '10.0.0.2', width: 90 }); nIn.style.fontSize = '11px';
       const addBtn = btn(t('insp.addRoute'), '', () => {

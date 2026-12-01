@@ -160,8 +160,9 @@ def main():
                 page.locator('.dev-node').filter(has_text='PC1').click()
             check(page.evaluate("NS.Bus._m.get('device:changed').size") == before, '反复选择设备不会累积事件监听')
 
-            page.get_by_placeholder('192.168.1.10', exact=True).fill('192.168.1.99')
-            page.get_by_placeholder('192.168.1.10', exact=True).press('Tab')
+            host_ip = page.get_by_role('textbox', name='IP 地址', exact=True)
+            host_ip.fill('192.168.1.99')
+            host_ip.press('Tab')
             page.wait_for_function("JSON.parse(localStorage.getItem('ns.topo')).devices.find(d => d.name === 'PC1').ifaces[0].ip === '192.168.1.99'")
             check(True, '修改 IP 后在页面打开期间自动保存')
             page.locator('.link-hit').first.click()
@@ -228,8 +229,8 @@ def main():
             check(router_ip.get_attribute('placeholder') == 'Unconfigured', '路由接口占位文案随语言切换')
             page.locator('#btn-lang').click()
             page.locator('.dev-node[data-id="review-pc"]').click()
-            page.get_by_placeholder('192.168.1.10', exact=True).fill('192.168.1.11')
-            page.get_by_placeholder('192.168.1.10', exact=True).press('Tab')
+            host_ip.fill('192.168.1.11')
+            host_ip.press('Tab')
             check(page.locator('#toast-container img').count() == 0 and not page.evaluate('Boolean(window.__injected)'), '设备名称提示不会执行注入脚本')
 
             load_lab(page, 'lab-route')

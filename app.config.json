@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "platform": "https://ai.yungu.org/center/api",
+  "app_id": "afd47755-a6f6-41b1-9bd3-8c0a5ba3f40d",
+  "build": {
+    "builder": "static",
+    "root": ".",
+    "port": 8080,
+    "health_path": "/"
+  }
+}
