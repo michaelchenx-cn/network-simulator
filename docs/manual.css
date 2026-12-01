@@ -76,7 +76,7 @@ h1 {
 
 /* 学生信息栏 */
 .info {
-  display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.4fr; margin: 22px 0 0; padding: 0;
+  display: grid; grid-template-columns: 1.1fr 1fr 1.4fr; margin: 22px 0 0; padding: 0;
   border: 1px solid var(--ink); list-style: none; font-family: var(--sans); font-size: .9rem;
 }
 .info li { display: flex; align-items: flex-end; gap: .55em; min-width: 0; padding: .55em .8em .5em; border-left: 1px solid var(--ink); }
@@ -182,6 +182,7 @@ th {
   .period b { font-size: 2.6rem; }
   .period span { margin-top: 0; padding-left: 0; letter-spacing: .2em; }
   .info { grid-template-columns: 1fr 1fr; }
+  .info li:last-child { grid-column: 1 / -1; }      /* 日期单独占一行 */
   .info li:nth-child(odd) { border-left: 0; }
   .info li:nth-child(n+3) { border-top: 1px solid var(--ink); }
 }
