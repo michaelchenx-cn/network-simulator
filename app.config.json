@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "platform": "https://ai.yungu.org/center/api",
+  "app_id": "fff10295-11e4-4d5e-b830-5e50b733b4b2",
+  "build": {
+    "builder": "node",
+    "root": ".",
+    "start_command": [
+      "npm",
+      "start"
+    ],
+    "port": 8080,
+    "health_path": "/api/health"
+  }
+}

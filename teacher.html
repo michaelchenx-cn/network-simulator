@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学生提交记录 · 网络模拟器</title>
+  <link rel="stylesheet" href="./css/exam-teacher.css">
+  <script src="./js/exam-teacher.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">网络模拟器</a>
+      <h1>学生提交记录</h1>
+      <p id="teacher-account" hidden></p>
+    </header>
+    <p id="teacher-status" role="status">正在确认云谷账号…</p>
+    <a id="teacher-login" href="./api/auth/login?next=teacher" hidden>使用云谷账号登录</a>
+    <section id="submissions" aria-label="已提交测试" hidden>
+      <form id="filter">
+        <label for="student-search">学生姓名或账号 ID</label>
+        <input id="student-search" type="search" maxlength="100">
+        <button type="submit">搜索</button>
+      </form>
+      <div class="table-region" tabindex="0" role="region" aria-labelledby="submissions-caption">
+        <table>
+          <caption id="submissions-caption">已提交测试</caption>
+          <thead>
+            <tr>
+              <th scope="col">学生</th>
+              <th scope="col">交卷时间</th>
+              <th scope="col">成绩</th>
+              <th scope="col">交卷方式</th>
+              <th scope="col">操作记录</th>
+            </tr>
+          </thead>
+          <tbody id="submission-rows"></tbody>
+        </table>
+      </div>
+      <nav aria-label="提交记录分页">
+        <button id="previous-page" type="button" disabled>上一页</button>
+        <button id="next-page" type="button" disabled>下一页</button>
+      </nav>
+    </section>
+    <section id="submission-detail" aria-labelledby="detail-title" hidden>
+      <button id="back-to-list" type="button">返回提交列表</button>
+      <h2 id="detail-title" tabindex="-1"></h2>
+      <p id="detail-summary"></p>
+      <ol id="activity-log"></ol>
+    </section>
+  </main>
+</body>
+</html>
