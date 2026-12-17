@@ -41,6 +41,7 @@
       }
     });
     ctx.print(out.join('\n') + '\n');
+    ctx.report?.('ipconfig', { interfaces: ctx.dev.interfaces.map(({ name, ip, mask }) => ({ name, ip, mask })) });
     return null;
   }
 
@@ -93,6 +94,7 @@
         st.recv++; st.times.push(res.ms);
         ctx.print(zh ? `来自 ${res.from} 的回复: 字节=${size} 时间=${fmtMs(res.ms)} TTL=${res.ttl}`
                      : `Reply from ${res.from}: bytes=${size} time=${fmtMs(res.ms)} TTL=${res.ttl}`);
+        if (st.recv === 1) ctx.report?.('ping', { target: dst, from: res.from });
       } else if (res.kind === 'timeout') {
         ctx.print(zh ? '请求超时。' : 'Request timed out.', 't-err');
       } else if (res.kind === 'noroute') {
@@ -118,7 +120,7 @@
     const next = () => {
       if (st.done) return;
       st.sent++;
-      cancelProbe = P().icmpEcho(ctx.dev, dst, { seq: st.sent, ttl, size }, (res) => {
+      cancelProbe = P().icmpEcho(ctx.dev, dst, { seq: st.sent, ttl, size, expectedResponder: ctx.expectedResponder?.(dst) }, (res) => {
         if (st.done) return;
         oneResult(res);
         if (!flags.t && st.sent >= n) { finish(); return; }
@@ -148,7 +150,9 @@
 
     const probe = (h, trial, times, ipOfHop, doneHop) => {
       if (st.done) return;
-      cancelProbe = P().icmpEcho(ctx.dev, dst, { seq: h * 10 + trial, ttl: h, timeout: 1500 }, (res) => {
+      cancelProbe = P().icmpEcho(ctx.dev, dst, {
+        seq: h * 10 + trial, ttl: h, timeout: 1500, expectedResponder: ctx.expectedResponder?.(dst),
+      }, (res) => {
         if (st.done) return;
         if (res.kind === 'reply' || res.kind === 'tlexceeded') {
           times.push(res.ms);
@@ -204,7 +208,11 @@
         const reached = ip === dst;
         if (ip) printHop(h, times, ip);
         else printHop(h, times, zh ? '请求超时。' : 'Request timed out.', 't-err');
-        if (reached) { finish(); return; }
+        if (reached) {
+          ctx.report?.('tracert', { target: dst, hop: h });
+          finish();
+          return;
+        }
         hopTimer = E.schedule(60, () => runHop(h + 1), 'tracert-hop');
       });
     };
@@ -253,6 +261,7 @@
       out.push(`  TCP    ${r.local.padEnd(20)}${r.foreign.padEnd(21)}${r.state}`);
     });
     ctx.print(out.join('\n') + '\n');
+    ctx.report?.('netstat', { rows });
     return null;
   }
 

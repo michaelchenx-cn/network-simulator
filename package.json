@@ -1,0 +1,13 @@
+{
+  "name": "network-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.exam.local server/index.mjs",
+    "build": "node --check server/index.mjs && node --check server/auth.mjs && node --check server/submissions.mjs && node --check server/submission-csv.mjs && node --check server/exam-timing.mjs && node --check js/exam.js && node --check js/exam-teacher.js",
+    "start": "node server/index.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.exam.local server/submissions.mjs --migrate"
+  },
+  "dependencies": { "pg": "8.23.1" }
+}

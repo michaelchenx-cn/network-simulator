@@ -72,6 +72,10 @@
       if (this._liveTimer) { clearInterval(this._liveTimer); this._liveTimer = null; }
       if (this._liveUnsub) { this._liveUnsub(); this._liveUnsub = null; }
       const sel = this._sel;
+      if (NS.Exam?.mode) {
+        NS.Exam.renderInspector(b, sel);
+        return;
+      }
       if (!sel || !sel.type) {
         b.appendChild(section(t('insp.noneTitle'), (() => {
           const p = document.createElement('div'); p.className = 'lab-goal'; p.textContent = t('insp.noneBody'); return p;

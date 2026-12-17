@@ -162,6 +162,45 @@ svg text { user-select: none; }
   border-radius: 7px; padding: 3px 7px;
 }
 
+/* 上机测试 */
+#btn-exam {
+  padding: 5px 11px; border: 1px solid var(--btn-bd); border-radius: 7px;
+  background: var(--bg-2); color: var(--text-2); font-size: 12px; text-decoration: none;
+}
+#btn-exam:hover { background: var(--bg-3); color: var(--text); }
+.exam-mode :is(#tb-palette, #tb-modes, #tb-file, #btn-teacher, #btn-labs, #btn-exam, #btn-help, #labs-panel, #canvas-hint) {
+  display: none;
+}
+#exam-panel {
+  flex: 0 0 clamp(180px, 32vw, 280px);
+  min-width: 0; overflow: auto; padding: 12px;
+  background: var(--bg-1); border-right: 1px solid var(--line); line-height: 1.55;
+}
+.exam-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.exam-heading h2, #exam-content h3 { font-size: 14px; color: var(--text); }
+#exam-clock { font: 600 16px var(--mono); color: var(--accent); }
+#exam-content { display: grid; gap: 8px; }
+#exam-content form { display: grid; gap: 6px; }
+#exam-content .insp-btn { justify-self: start; max-width: 100%; white-space: normal; }
+.exam-progress { padding-left: 24px; color: var(--text-2); font-size: 12px; }
+.exam-progress li { padding: 2px 4px; }
+.exam-progress li[aria-current="step"] { background: var(--bg-3); color: var(--text); font-weight: 600; }
+.exam-progress .done { color: var(--ok); }
+.exam-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.exam-field { display: grid; gap: 3px; margin: 4px 0; }
+.exam-field :is(input, select) {
+  width: 100%; min-width: 0; padding: 5px 8px; resize: none;
+  background: var(--input-bg); color: var(--text); border: 1px solid var(--input-bd); border-radius: 6px;
+}
+.exam-inspector form { display: grid; gap: 6px; }
+#exam-score { font-size: 23px; font-weight: 700; color: var(--accent); }
+#exam-status, #exam-storage-warning { margin-top: 8px; color: var(--text-2); }
+#exam-status:empty { margin: 0; }
+@media (max-width: 520px) {
+  #exam-panel { flex-basis: 45%; padding: 8px; }
+  .exam-heading { flex-wrap: wrap; gap: 4px; }
+}
+
 /* ═══════════════ 主区域布局 ═══════════════ */
 #main { display: flex; height: calc(100% - 46px - var(--bottom-h, 250px)); min-height: 200px; }
 

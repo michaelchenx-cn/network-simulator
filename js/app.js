@@ -206,7 +206,7 @@
       $('btn-teacher').hidden = !NS.Teacher.unlocked;
       /* 已打开的页面上改网址回车不会重新加载页面，所以 hashchange 也要响应 */
       const onTeacherHash = () => {
-        if (location.hash !== '#teacher') return;
+        if (NS.Exam?.mode || location.hash !== '#teacher') return;
         try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { location.hash = ''; }   // 地址栏不再显示 #teacher
         if (NS.Teacher.unlocked) NS.toast(NS.t('teacher.already'), 'info');
         else openTeacherDialog();
@@ -323,6 +323,12 @@
       });
 
       /* 恢复或首次运行 */
+      if (NS.Exam?.mode) {
+        NS.Exam.init();
+        NS.SimLoop.start();
+        if (!NS.Exam.running()) NS.SimLoop.pause();
+        return;
+      }
       let restored = false;
       let savedTopology = null;
       try {

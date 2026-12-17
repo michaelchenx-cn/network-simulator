@@ -137,6 +137,8 @@
 
     /* 推进仿真时间并处理到期事件（rAF 与后台心跳共用；dtReal 有上限防跳变） */
     _beat(now) {
+      // 渲染帧的时间戳可能早于刚处理过的后台心跳。
+      if (now < this._last) return;
       const dtReal = Math.min(0.25, (now - this._last) / 1000);
       this._last = now;
       if (Engine.running) {

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学生提交记录 · 网络模拟器</title>
+  <link rel="stylesheet" href="./css/exam-teacher.css">
+  <script defer src="https://ai.yungu.org/center/api/applications/analytics/tracker.js?app_id=fff10295-11e4-4d5e-b830-5e50b733b4b2"></script>
+  <script src="./js/exam-teacher.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">网络模拟器</a>
+      <h1>学生提交记录</h1>
+      <p id="teacher-account" hidden></p>
+    </header>
+    <p id="teacher-status" role="status">正在确认云谷账号…</p>
+    <a id="teacher-login" href="./api/auth/login?next=teacher" hidden>使用云谷账号登录</a>
+    <section id="rule-panel" aria-labelledby="rule-heading" hidden>
+      <h2 id="rule-heading">考试设置</h2>
+      <form id="rule-form">
+        <fieldset id="rule-controls" disabled>
+          <legend>切页规则</legend>
+          <label><input id="end-on-leave" type="checkbox"> 离开考试页面两次后自动交卷</label>
+          <button type="submit">保存设置</button>
+        </fieldset>
+      </form>
+      <p id="rule-status" role="status"></p>
+    </section>
+    <section id="submissions" aria-label="已提交测试" hidden>
+      <form id="filter">
+        <label for="student-search">学生姓名或账号 ID</label>
+        <input id="student-search" type="search" maxlength="100">
+        <button type="submit">搜索</button>
+        <a id="export-submissions" hidden>导出筛选结果（CSV）</a>
+      </form>
+      <div class="table-region" tabindex="0" role="region" aria-labelledby="submissions-caption">
+        <table>
+          <caption id="submissions-caption">已提交测试</caption>
+          <thead>
+            <tr>
+              <th scope="col">学生</th>
+              <th scope="col">交卷时间</th>
+              <th scope="col">成绩</th>
+              <th scope="col">交卷方式</th>
+              <th scope="col">操作记录</th>
+            </tr>
+          </thead>
+          <tbody id="submission-rows"></tbody>
+        </table>
+      </div>
+      <nav aria-label="提交记录分页">
+        <button id="previous-page" type="button" disabled>上一页</button>
+        <button id="next-page" type="button" disabled>下一页</button>
+      </nav>
+    </section>
+    <section id="submission-detail" aria-labelledby="detail-title" hidden>
+      <button id="back-to-list" type="button">返回提交列表</button>
+      <a id="export-submission">导出本次操作记录（CSV）</a>
+      <h2 id="detail-title" tabindex="-1"></h2>
+      <p id="detail-summary"></p>
+      <p id="no-question-timings" hidden>这份记录未采集逐题计时。</p>
+      <div id="question-timings" class="table-region" tabindex="0" role="region" aria-labelledby="timing-caption" hidden>
+        <table>
+          <caption id="timing-caption">逐题停顿（秒）</caption>
+          <thead>
+            <tr>
+              <th scope="col">题号</th>
+              <th scope="col">状态</th>
+              <th scope="col">首次操作前等待</th>
+              <th scope="col">最长停顿</th>
+              <th scope="col">切页次数</th>
+              <th scope="col">页面隐藏</th>
+              <th scope="col">命令等待</th>
+            </tr>
+          </thead>
+          <tbody id="timing-rows"></tbody>
+        </table>
+      </div>
+      <ol id="activity-log"></ol>
+    </section>
+  </main>
+</body>
+</html>

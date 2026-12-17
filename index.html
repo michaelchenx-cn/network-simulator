@@ -7,6 +7,7 @@
 <script>/* 首帧前恢复主题，避免闪烁 */try{if(localStorage.getItem('ns.theme')==='light'){var h=document.documentElement;h.classList.add('light');h.style.colorScheme='light';}}catch(e){}</script>
 <title>网络模拟器 | Network Simulator</title>
 <link rel="stylesheet" href="css/style.css">
+<script defer src="https://ai.yungu.org/center/api/applications/analytics/tracker.js?app_id=fff10295-11e4-4d5e-b830-5e50b733b4b2"></script>
 </head>
 <body>
 
@@ -65,6 +66,7 @@
   <div class="tb-group" id="tb-tools">
     <button id="btn-teacher" data-i18n="teacher.mode" data-i18n-title="teacher.modeTitle" hidden>教师模式</button>
     <button id="btn-labs" data-i18n="tb.labs">实验</button>
+    <a id="btn-exam" href="?exam=1" target="_blank" rel="noopener" data-i18n="exam.entry">上机测试</a>
     <button id="btn-theme" data-i18n-title="tb.theme">☀️</button>
     <button id="btn-lang">中 / EN</button>
     <button id="btn-help" data-i18n="tb.help">帮助</button>
@@ -77,6 +79,15 @@
   <!-- 实验侧栏 -->
   <aside id="labs-panel" class="collapsed">
     <div id="labs-list"></div>
+  </aside>
+  <aside id="exam-panel" aria-labelledby="exam-title" hidden>
+    <div class="exam-heading">
+      <h2 id="exam-title" data-i18n="exam.entry">上机测试</h2>
+      <div id="exam-clock" role="timer" aria-live="off" data-i18n-title="exam.remaining">30:00</div>
+    </div>
+    <div id="exam-content"></div>
+    <p id="exam-status" role="status"></p>
+    <p id="exam-storage-warning" data-i18n="exam.storage" hidden>浏览器无法保存测试记录，请保持此标签页开启。</p>
   </aside>
 
   <!-- 画布 -->
@@ -174,6 +185,7 @@
 <script src="js/inspector.js"></script>
 <script src="js/sniffer.js"></script>
 <script src="js/labs.js"></script>
+<script src="js/exam.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

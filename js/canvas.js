@@ -249,7 +249,7 @@
         if (this.linkFrom) { this.linkFrom = null; this.redraw(); return; }
         this.select(null);
       }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && this.selection && !e.target.closest('input,select,textarea,.term-win')) {
+      if (!NS.Exam?.mode && (e.key === 'Delete' || e.key === 'Backspace') && this.selection && !e.target.closest('input,select,textarea,.term-win')) {
         if (this.selection.type === 'device') NS.world.removeDevice(this.selection.id);
         else NS.world.removeLink(this.selection.id);
         this.select(null);
@@ -312,7 +312,8 @@
       }
       const name = el('text', { class: 'dev-name', y: 36 }); name.textContent = d.name;
       const sub = el('text', { class: 'dev-sub', y: 50 });
-      if (d.type === 'pc' || d.type === 'server') sub.textContent = d.interfaces[0].ip || NS.t('canvas.unconfigured');
+      if (NS.Exam?.mode && d.id === 'exam-pc1') sub.textContent = NS.t('exam.addressHidden');
+      else if (d.type === 'pc' || d.type === 'server') sub.textContent = d.interfaces[0].ip || NS.t('canvas.unconfigured');
       else if (d.type === 'router') sub.textContent = d.interfaces.filter(i => i.ip).map(i => i.ip).join(' · ') || NS.t('canvas.unconfigured');
       else {
         const ports = d.interfaces.filter(i => i.linkId).length;

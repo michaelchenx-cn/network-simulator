@@ -42,6 +42,7 @@
       });
 
       this.input.addEventListener('keydown', (e) => this.onKey(e));
+      if (NS.Exam?.mode) this.input.addEventListener('input', () => NS.Exam.recordInput('terminal-' + dev.id));
       this.win.addEventListener('click', () => this.input.focus());
 
       this.refreshNames();
@@ -60,9 +61,11 @@
       this.print(zh ? '(c) Microsoft Corporation。保留所有权利。'
                     : '(c) Microsoft Corporation. All rights reserved.', 'term-banner');
       this.print('');
-      this.print(L('输入 help 查看可用命令。按 Ctrl+C 中断正在运行的命令。',
-                  'Type help for available commands. Press Ctrl+C to interrupt a running command.'), 't-dim');
-      this.print('');
+      if (!NS.Exam?.mode) {
+        this.print(L('输入 help 查看可用命令。按 Ctrl+C 中断正在运行的命令。',
+                    'Type help for available commands. Press Ctrl+C to interrupt a running command.'), 't-dim');
+        this.print('');
+      }
     }
 
     print(text, cls) {
@@ -120,6 +123,11 @@
 
     handleLine(line) {
       if (!line.trim()) return;
+      const exam = NS.Exam?.mode ? NS.Exam.command(this.dev, line) : null;
+      if (exam && !exam.allowed) {
+        this.print(NS.t('exam.commandUnavailable'), 't-err');
+        return;
+      }
       if (!this.dev.on) {
         this.print(L('设备已关机，无法执行命令。请在右侧属性面板开机。', 'Device is powered off. Turn it on in the inspector panel.'), 't-err');
         return;
@@ -134,10 +142,14 @@
       let finished = false;
       const ctx = {
         dev: this.dev,
+        report: exam?.report,
+        expectedResponder: exam?.expectedResponder,
         print: (t, c) => this.print(t, c),
         clear: () => this.clear(),
         endJob: () => {
+          if (finished) return;
           finished = true;
+          if (job) exam?.ended();
           if (job && this.job === job) {
             this.job = null;
             this.input.readOnly = false;
@@ -147,6 +159,7 @@
       };
       job = NS.Commands.execute(line, ctx);
       if (job && !finished) {
+        exam?.waiting();
         this.job = job;
         this.input.readOnly = !job.wantsInput;
       }
