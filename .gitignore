@@ -17,7 +17,6 @@
 !.env.example
 !.env.sample
 !.env.template
-!.env.exam.example
 .aicenter/
 node_modules/
 .next/

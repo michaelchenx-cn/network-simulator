@@ -91,7 +91,7 @@ Telnet 和 HTTP 会立即显示本机路由错误，或在收到路由器的 ICM
 - 独立考试应用为 [网络模拟器 · 上机测试](https://fff10295.app.yungu.org/)，教师后台入口为 [学生提交记录](https://fff10295.app.yungu.org/teacher.html)。GitHub 使用 `codex/managed-exam` 保存考试版。
 - 使用 Node 22 安装锁定依赖（`npm ci`），以 `npm run build` 检查生产入口。
 - 开通当前应用数据库，让平台提供 `DATABASE_URL` 和专属 `DATABASE_SCHEMA`。启动新版本前，用同一套数据库配置执行 `npm run db:migrate`。迁移会创建或升级表并保留已有提交。部署构建阶段无需连接数据库。
-- 复制 `.env.exam.example` 为本地私有的 `.env.exam.local`。将 `YUNGU_HOST_SCHOOL_ID` 和唯一的 `EXAM_TEACHER_USER_ID` 配置为经 AI Center 核实的学校 ID 和授权教师账号 ID。正式运行时通过平台运行配置设置这两个值，并将 `APP_ORIGIN` 配置成当前应用的 HTTPS 地址。
+- 复制 `.env.example` 为本地私有的 `.env.exam.local`。将 `YUNGU_HOST_SCHOOL_ID` 和唯一的 `EXAM_TEACHER_USER_ID` 配置为经 AI Center 核实的学校 ID 和授权教师账号 ID。正式运行时通过平台运行配置设置这两个值，并将 `APP_ORIGIN` 配置成当前应用的 HTTPS 地址。
 - 本地用 `npm run dev` 启动。实测云谷登录时，使用 `aicenter app dev --https --target-port 8080` 的受信 HTTPS 域名，并使后端的 `APP_ORIGIN` 与浏览器访问地址一致。正式服务使用 `npm start`。
 - 教师端入口为 `/teacher.html`。授权教师也可以在考试页面点击 **查看学生提交**。上线验收时分别用一名学生与授权教师的账号核对提交、成绩和逐条操作，并确认其他账号无法查询教师接口。
 
