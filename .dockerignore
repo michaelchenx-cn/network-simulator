@@ -4,3 +4,5 @@
 !.env.exam.example
 node_modules/
 tests/
+
+.env.local
