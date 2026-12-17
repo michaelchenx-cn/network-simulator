@@ -144,7 +144,9 @@ Telnet 和 HTTP 会立即显示本机路由错误，或在收到路由器的 ICM
 ## 快速开始
 
 **在线访问**：
-👉 **https://afd47755.app.yungu.org/**
+
+- [网络模拟器 · 上机测试](https://fff10295.app.yungu.org/)
+- [网络模拟器 · 日常练习](https://afd47755.app.yungu.org/)
 
 （代码更新后需要重新部署，见文末「云端部署」）
 
